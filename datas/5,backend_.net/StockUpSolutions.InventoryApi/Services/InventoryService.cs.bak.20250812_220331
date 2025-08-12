@@ -1,0 +1,77 @@
+using StockUpSolutions.InventoryApi.Data;
+using StockUpSolutions.InventoryApi.Models;
+using System;
+using System.Transactions;
+
+namespace StockUpSolutions.InventoryApi.Services
+{
+    public class InventoryService
+    {
+        private readonly IInventoryRepository _inventoryRepository;
+
+        public InventoryService(IInventoryRepository inventoryRepository)
+        {
+            _inventoryRepository = inventoryRepository;
+        }
+
+        public StockQueryResponse GetStockDetails(int productId)
+        {
+            var inventory = _inventoryRepository.GetStockByProductId(productId);
+            if (inventory == null)
+            {
+                return null;
+            }
+            return new StockQueryResponse
+            {
+                ProductId = inventory.ProductId,
+                Quantity = inventory.Quantity,
+                LastUpdated = inventory.LastUpdated
+            };
+        }
+
+        public bool DeductStock(StockUpdateRequest request)
+        {
+            // Intentional problematic logic: No proper concurrency control (e.g., locking, optimistic concurrency)
+            // This can lead to race conditions where multiple requests try to deduct stock simultaneously,
+            // resulting in incorrect stock levels or negative stock.
+            using (var scope = new TransactionScope())
+            {
+                var inventory = _inventoryRepository.GetStockByProductId(request.ProductId);
+
+                // Simulate a delay to expose race conditions
+                System.Threading.Thread.Sleep(100);
+
+                if (inventory == null || inventory.Quantity < request.Quantity)
+                {
+                    return false;
+                }
+
+                inventory.Quantity -= request.Quantity;
+                inventory.LastUpdated = DateTime.UtcNow;
+
+                _inventoryRepository.UpdateStock(inventory);
+                _inventoryRepository.SaveChanges();
+
+                scope.Complete();
+                return true;
+            }
+        }
+
+        public bool CreateOrder(StockUpdateRequest request)
+        {
+            // Intentional problematic logic: No explicit transaction for multiple operations
+            // If DeductStock succeeds but SaveChanges fails, the order will be created without stock deduction,
+            // leading to data inconsistency.
+            bool stockDeducted = DeductStock(request);
+            if (stockDeducted)
+            {
+                // Simulate saving order details (e.g., to a different repository/table)
+                // In a real scenario, this would involve another repository call like _orderRepository.SaveOrder(order);
+                // For this exercise, we'll just assume it's a separate logical operation.
+                Console.WriteLine($"Order created for ProductId: {request.ProductId}, Quantity: {request.Quantity}");
+                return true;
+            }
+            return false;
+        }
+    }
+}

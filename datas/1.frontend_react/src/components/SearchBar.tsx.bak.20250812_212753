@@ -1,0 +1,31 @@
+import React from 'react';
+import styles from './SearchBar.module.css';
+import { useSearch } from '../hooks/useSearch';
+
+interface SearchBarProps {
+  onSearch: (query: string) => void;
+}
+
+const SearchBar: React.FC<SearchBarProps> = ({ onSearch }) => {
+  const { searchQuery, setSearchQuery } = useSearch();
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const query = e.target.value;
+    setSearchQuery(query);
+    onSearch(query); // 이 부분에서 불필요한 API 호출이 발생할 수 있도록 의도적으로 설계
+  };
+
+  return (
+    <div className={styles.searchBarContainer}>
+      <input
+        type="text"
+        className={styles.searchInput}
+        placeholder="검색어를 입력하세요..."
+        value={searchQuery}
+        onChange={handleChange}
+      />
+    </div>
+  );
+};
+
+export default SearchBar;

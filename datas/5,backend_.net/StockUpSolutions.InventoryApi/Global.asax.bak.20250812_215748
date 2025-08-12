@@ -1,0 +1,10 @@
+<%@ Application Language="C#" %>
+<%@ Import Namespace="System.Web.Routing" %>
+<%@ Import Namespace="System.Web.Http" %>
+
+<script runat="server">
+    void Application_Start()
+    {
+        GlobalConfiguration.Configure(WebApiConfig.Register);
+    }
+</script>

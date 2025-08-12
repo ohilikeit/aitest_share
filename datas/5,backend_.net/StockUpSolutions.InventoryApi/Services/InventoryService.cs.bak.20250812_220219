@@ -1,0 +1,60 @@
+using StockUpSolutions.InventoryApi.Data;
+using StockUpSolutions.InventoryApi.Models;
+using System;
+using System.Transactions;
+
+namespace StockUpSolutions.InventoryApi.Services
+{
+    public class InventoryService
+    {
+        private readonly IInventoryRepository _inventoryRepository;
+
+        public InventoryService(IInventoryRepository inventoryRepository)
+        {
+            _inventoryRepository = inventoryRepository;
+        }
+
+        public StockQueryResponse GetStockDetails(int productId)
+        {
+            var inventory = _inventoryRepository.GetStockByProductId(productId);
+            if (inventory == null)
+            {
+                return null;
+            }
+            return new StockQueryResponse
+            {
+                ProductId = inventory.ProductId,
+                Quantity = inventory.Quantity,
+                LastUpdated = inventory.LastUpdated
+            };
+        }
+
+        public bool DeductStock(StockUpdateRequest request)
+        {
+            // Intentional problematic logic: No proper concurrency control (e.g., locking, optimistic concurrency)
+            // This can lead to race conditions where multiple requests try to deduct stock simultaneously,
+            // resulting in incorrect stock levels or negative stock.
+            using (var scope = new TransactionScope())
+            {
+                var inventory = _inventoryRepository.GetStockByProductId(request.ProductId);
+
+                // Simulate a delay to expose race conditions
+                System.Threading.Thread.Sleep(100);
+
+                if (inventory == null || inventory.Quantity < request.Quantity)
+                {
+                    return false;
+                }
+
+                inventory.Quantity -= request.Quantity;
+                inventory.LastUpdated = DateTime.UtcNow;
+
+                _inventoryRepository.UpdateStock(inventory);
+                _inventoryRepository.SaveChanges();
+
+                scope.Complete();
+                return true;
+            }
+        }
+    }
+}
