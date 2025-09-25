@@ -17,7 +17,8 @@ aitest_share/
 │
 └── user_results/                    # 지원자 제출물 (익명화: A-H)
     ├── A/
-    │   ├── A_채팅.md               # AI 협업 대화 로그 (핵심 평가 요소)
+    │   ├── A_채팅.md               # AI 협업 대화 원본 로그 (전체 채팅 내역)
+    │   ├── ai-chat-log_A_2025-09-25.png  # AI 대화 내역 시각화 요약본
     │   └── ai_native_challenge/    # 개선된 소스코드
     ├── B/ ~ H/                     # 동일 구조 반복
     └── [D,F는 다중 채팅 파일 보유]   # 여러 세션으로 나누어 진행
@@ -26,7 +27,9 @@ aitest_share/
 ## Test Overview
 
 **과제:** 채용 플랫폼 '커리어커넥트'의 이력서 업로드 API 성능 저하 문제 해결
+
 **시간:** 30분 제한
+
 **제약:** Node.js/Express 고정, 외부 서비스 도입 불가
 
 **평가 기준:**
@@ -60,4 +63,5 @@ chmod +x ./test.sh
 - `origin/ai_native_challenge/문제.md` - 과제 상세 명세
 - `origin/ai_native_challenge/README.md` - 환경 설정 가이드
 - `origin_eval/test.sh` - 자동 검증 테스트
-- `user_results/[A-H]/[이름]_채팅.md` - AI 협업 과정 기록
+- `user_results/[A-H]/[이름]_채팅.md` - AI 협업 원본 대화 내역 (전체 로그)
+- `user_results/[A-H]/ai-chat-log_[A-H]_2025-09-25.png` - AI 대화 내역 시각화 요약본 (맥락 정리)
